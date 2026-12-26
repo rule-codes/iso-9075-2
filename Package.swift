@@ -15,19 +15,31 @@ let package = Package(
         .library(name: "ISO 9075-2", targets: ["ISO 9075-2"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/iso-9075", branch: "main")
+        .package(url: "https://github.com/rule-codes/iso-9075", branch: "main"),
+        .package(url: "https://github.com/rule-codes/byte", branch: "main"),
+        .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-rfc-9562", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-8601-1", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
     targets: [
         .target(
             name: "ISO 9075-2",
             dependencies: [
-                .product(name: "ISO 9075", package: "iso-9075")
+                .product(name: "ISO 9075", package: "iso-9075"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Time", package: "time"),
+                .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
+                .product(name: "ISO 8601-1", package: "iso-8601-1"),
+                .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
         .testTarget(
             name: "ISO 9075-2 Tests",
             dependencies: [
-                .target(name: "ISO 9075-2")
+                .target(name: "ISO 9075-2"),
+                .product(name: "Byte", package: "byte"),
+                .product(name: "Time", package: "time"),
             ]
         ),
     ],
