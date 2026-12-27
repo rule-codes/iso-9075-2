@@ -12,6 +12,6 @@ extension ISO.`9075`.`2` {
 
 extension ISO.`9075`.`2`.Identifier {
     public var delimited: String {
-        ISO.`9075`.`2`.quoted(name, by: "\"")
+        ISO.`9075`.`2`.Quote.identifier.quoted(name)
     }
 }

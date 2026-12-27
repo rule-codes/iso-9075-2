@@ -77,7 +77,7 @@ extension ISO.`9075`.`2`.Literal {
 
 extension ISO.`9075`.`2`.Literal {
     public static func character(_ text: String) -> String {
-        ISO.`9075`.`2`.quoted(text, by: "'")
+        ISO.`9075`.`2`.Quote.character.quoted(text)
     }
 
     public static func binary(_ bytes: [Byte]) -> String {

@@ -68,6 +68,28 @@ extension `ISO 9075 Tests` {
             #expect(ISO.`9075`.`2`.Literal.character("it's") == "'it''s'")
         }
 
+        @Test(arguments: ["\u{301}", "\u{200D}"], [("", "b"), ("a", "b"), ("a", ""), ("", "")])
+        func `a quote is doubled whatever scalar follows it`(joined: String, around: (before: String, after: String)) throws {
+            let (before, after) = around
+            let text = before + "'" + joined + after
+            let character = "'" + before + "''" + joined + after + "'"
+            #expect(Array(ISO.`9075`.`2`.Literal.character(text).utf8) == Array(character.utf8))
+            #expect(try Array(ISO.`9075`.`2`.Value.text(text).literal.utf8) == Array(character.utf8))
+            let interpolated: ISO.`9075`.`2`.Fragment = "\(text: text)"
+            #expect(try Array(Positional().render(interpolated).sql.utf8) == Array(character.utf8))
+
+            let name = before + "\"" + joined + after
+            let identifier = "\"" + before + "\"\"" + joined + after + "\""
+            #expect(Array(ISO.`9075`.`2`.Identifier(name).delimited.utf8) == Array(identifier.utf8))
+            let quoted: ISO.`9075`.`2`.Fragment = "\(quote: name)"
+            #expect(try Array(Positional().render(quoted).sql.utf8) == Array(identifier.utf8))
+        }
+
+        @Test(arguments: ["", "plain", "é 日本 👩‍👩‍👧", "'", "''", "\"", "a\u{0}b", "\r\n"])
+        func `every other byte of a text is written as it is`(text: String) {
+            #expect(ISO.`9075`.`2`.Literal.character(text) == "'" + text.split(separator: "'", omittingEmptySubsequences: false).joined(separator: "''") + "'")
+        }
+
         @Test func `a binary literal is hexadecimal`() {
             #expect(ISO.`9075`.`2`.Literal.binary([Byte(0x00), Byte(0xAB), Byte(0x0F)]) == "X'00AB0F'")
         }

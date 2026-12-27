@@ -1,19 +1,30 @@
 extension ISO.`9075`.`2` {
-    static func quoted(_ text: String, by quote: Character) -> String {
-        var result = ""
-        result.reserveCapacity(text.utf8.count + 2)
-        write(text, quotedBy: quote, into: &result)
-        return result
+    enum Quote: UTF8.CodeUnit {
+        case character = 0x27
+        case identifier = 0x22
     }
+}
 
-    static func write(_ text: String, quotedBy quote: Character, into result: inout String) {
-        result.append(quote)
-        for character in text {
-            if character == quote {
-                result.append(quote)
-            }
-            result.append(character)
+extension ISO.`9075`.`2`.Quote {
+    func quoted(_ text: String) -> String {
+        let mark = rawValue
+        var count = 2
+        for byte in text.utf8 {
+            count &+= byte == mark ? 2 : 1
         }
-        result.append(quote)
+        return String(unsafeUninitializedCapacity: count) { buffer in
+            unsafe buffer[0] = mark
+            var end = 1
+            for byte in text.utf8 {
+                if byte == mark {
+                    unsafe buffer[end] = mark
+                    end &+= 1
+                }
+                unsafe buffer[end] = byte
+                end &+= 1
+            }
+            unsafe buffer[end] = mark
+            return end &+ 1
+        }
     }
 }

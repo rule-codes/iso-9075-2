@@ -46,7 +46,7 @@ extension ISO.`9075`.`2`.Fragment.StringInterpolation {
     }
 
     public mutating func appendInterpolation(text: String) {
-        appendLiteral(ISO.`9075`.`2`.quoted(text, by: "'"))
+        appendLiteral(ISO.`9075`.`2`.Quote.character.quoted(text))
     }
 
     public mutating func appendInterpolation(_ value: ISO.`9075`.`2`.Value) {
