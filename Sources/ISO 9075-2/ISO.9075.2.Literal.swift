@@ -40,38 +40,35 @@ extension ISO.`9075`.`2`.Literal {
             throw ISO.`9075`.`2`.Value.Failure("\(text) is not a timestamp")
         }
         let values = fields.prefix(6).compactMap { Int($0) }
-        guard values.count == 6,
-            (0...23).contains(values[3]),
-            (0...59).contains(values[4]),
-            (0...59).contains(values[5])
-        else {
+        guard values.count == 6 else {
             throw ISO.`9075`.`2`.Value.Failure("\(text) is not a timestamp")
         }
-        let days: Int
-        do throws(ISO.`8601`.`1`.CalendarDate.Error) {
-            days = try ISO.`8601`.`1`.CalendarDate(year: values[0], month: values[1], day: values[2]).daysSinceUnixEpoch
-        } catch {
-            throw ISO.`9075`.`2`.Value.Failure("\(text) is not a calendar date")
-        }
-        let (daySeconds, dayOverflow) = Int64(days).multipliedReportingOverflow(by: 86_400)
-        let (seconds, secondOverflow) = daySeconds.addingReportingOverflow(Int64(values[3] * 3_600 + values[4] * 60 + values[5]))
-        guard !dayOverflow, !secondOverflow else {
-            throw ISO.`9075`.`2`.Value.Failure("\(text) is out of range")
-        }
-        var fraction: Int32 = 0
-        var place: Int32 = 100_000_000
+        var nanoseconds = 0
+        var place = 100_000_000
         if fields.count == 7 {
             for digit in fields[6].utf8.prefix(9) {
-                fraction += Int32(digit - 0x30) * place
+                nanoseconds &+= Int(digit &- 0x30) &* place
                 place /= 10
             }
         }
-        return Time.Instant(_unchecked: (), secondsSinceUnixEpoch: seconds, nanosecondFraction: fraction)
+        do throws(ISO.`8601`.`1`.DateTime.Error) {
+            return try ISO.`8601`.`1`.DateTime(
+                year: values[0],
+                month: values[1],
+                day: values[2],
+                hour: values[3],
+                minute: values[4],
+                second: values[5],
+                nanoseconds: nanoseconds
+            ).instant
+        } catch {
+            throw ISO.`9075`.`2`.Value.Failure("\(text) is not a timestamp")
+        }
     }
 
     private static func pad(_ value: some BinaryInteger, _ width: Int, into text: inout String) {
         let digits = String(value)
-        for _ in 0..<max(0, width - digits.utf8.count) {
+        for _ in stride(from: digits.utf8.count, to: width, by: 1) {
             text += "0"
         }
         text += digits

@@ -30,23 +30,23 @@ extension ISO.`9075`.`2` {
 extension ISO.`9075`.`2`.Dialect {
     public var defaultPrimaryKey: String { ISO.`9075`.`2`.Keyword.defaultPrimaryKey.standard }
 
-    public var jsonBooleanOpen: String { ISO.`9075`.`2`.Keyword.jsonBooleanOpen.standard }
+    public var jsonBooleanOpen: String { "" }
 
-    public var jsonBooleanClose: String { ISO.`9075`.`2`.Keyword.jsonBooleanClose.standard }
+    public var jsonBooleanClose: String { "" }
 
     public var unboundedLimit: String { ISO.`9075`.`2`.Keyword.unboundedLimit.standard }
 
-    public var roundOpen: String { ISO.`9075`.`2`.Keyword.roundOpen.standard }
+    public var roundOpen: String { "" }
 
-    public var roundClose: String { ISO.`9075`.`2`.Keyword.roundClose.standard }
+    public var roundClose: String { "" }
 
-    public var roundOperandOpen: String { ISO.`9075`.`2`.Keyword.roundOperandOpen.standard }
+    public var roundOperandOpen: String { "" }
 
-    public var roundOperandClose: String { ISO.`9075`.`2`.Keyword.roundOperandClose.standard }
+    public var roundOperandClose: String { "" }
 
-    public var roundPrecisionOpen: String { ISO.`9075`.`2`.Keyword.roundPrecisionOpen.standard }
+    public var roundPrecisionOpen: String { "" }
 
-    public var roundPrecisionClose: String { ISO.`9075`.`2`.Keyword.roundPrecisionClose.standard }
+    public var roundPrecisionClose: String { "" }
 
     public var binaryLargeObject: String { ISO.`9075`.`2`.Keyword.binaryLargeObject.standard }
 

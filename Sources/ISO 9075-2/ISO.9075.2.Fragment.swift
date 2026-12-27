@@ -46,9 +46,9 @@ extension ISO.`9075`.`2`.Fragment {
 extension [ISO.`9075`.`2`.Fragment] {
     public func joined(separator: ISO.`9075`.`2`.Fragment = ISO.`9075`.`2`.Fragment()) -> ISO.`9075`.`2`.Fragment {
         guard var joined = first else { return ISO.`9075`.`2`.Fragment() }
-        for fragment in dropFirst() {
+        for index in indices where index > 0 {
             joined.append(separator)
-            joined.append(fragment)
+            joined.append(self[index])
         }
         return joined
     }

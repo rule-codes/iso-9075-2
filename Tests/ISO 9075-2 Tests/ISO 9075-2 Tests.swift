@@ -1,4 +1,5 @@
 import Byte
+import IETF_RFC_9562
 import ISO_9075_2
 import Testing
 import Time
@@ -112,6 +113,7 @@ extension `ISO 9075 Tests` {
             "2000-02-29 12:34:56.12x",
             "2000-02-29 99999999999999999:00:00",
             "99999999999999-01-01 00:00:00",
+            "99999999999999999999-01-01 00:00:00",
         ])
         func `a timestamp with an out-of-range, signed, non-digit or extra field is refused`(_ text: String) {
             #expect(throws: ISO.`9075`.`2`.Value.Failure.self) { try ISO.`9075`.`2`.Literal.instant(text) }
@@ -119,6 +121,24 @@ extension `ISO 9075 Tests` {
 
         @Test func `the last second of a day and a nine-digit fraction read back`() throws {
             #expect(try ISO.`9075`.`2`.Literal.instant("1970-01-01 23:59:59.999999999") == Time.Instant(secondsSinceUnixEpoch: 86_399, nanosecondFraction: 999_999_999))
+        }
+
+        @Test func `digits after the ninth of a fraction are dropped`() throws {
+            #expect(try ISO.`9075`.`2`.Literal.instant("1970-01-01 00:00:00.9999999999") == Time.Instant(secondsSinceUnixEpoch: 0, nanosecondFraction: 999_999_999))
+        }
+
+        @Test(arguments: [("0000-01-01 00:00:00", -62_167_219_200), ("9999-12-31 23:59:59", 253_402_300_799)] as [(String, Int64)])
+        func `the first and the last second of the years 0 to 9999 are written and read back`(_ text: String, _ seconds: Int64) throws {
+            let instant = Time.Instant(secondsSinceUnixEpoch: seconds)
+            #expect(try ISO.`9075`.`2`.Literal.instant(text) == instant)
+            #expect(try ISO.`9075`.`2`.Literal.timestamp(instant) == text + ".000")
+        }
+
+        @Test(arguments: [-62_167_219_201, 253_402_300_800, .min, .max] as [Int64])
+        func `an instant outside the years 0 to 9999 has no literal`(_ seconds: Int64) {
+            #expect(throws: ISO.`9075`.`2`.Value.Failure("the instant is out of the range of an ISO 8601 date and time")) {
+                try ISO.`9075`.`2`.Literal.timestamp(Time.Instant(secondsSinceUnixEpoch: seconds))
+            }
         }
 
         @Test func `an instant before the epoch counts back`() throws {
@@ -132,6 +152,11 @@ extension `ISO 9075 Tests` {
         @Test func `a fragment describes itself with its values inlined`() {
             let fragment: ISO.`9075`.`2`.Fragment = "SELECT \(ISO.`9075`.`2`.Identifier("title")) WHERE \(quote: "id") = \(.int(1)) AND \(quote: "tags") = \(.array([.text("a"), .null], of: .text))"
             #expect(fragment.debugDescription == #"SELECT "title" WHERE "id" = 1 AND "tags" = ARRAY['a', NULL]"#)
+        }
+
+        @Test func `a value without a literal is marked as invalid`() {
+            let value = ISO.`9075`.`2`.Value.invalid(ISO.`9075`.`2`.Value.Failure("unencodable"))
+            #expect(ISO.`9075`.`2`.Fragment(segments: [.sql("SELECT "), .value(value)]).debugDescription == "SELECT <invalid: \(value)>")
         }
     }
 }
@@ -291,6 +316,12 @@ extension `ISO 9075 Tests` {
             #expect(!ISO.`9075`.`2`.Fragment(segments: [.value(.null)]).isEmpty)
             #expect([ISO.`9075`.`2`.Fragment]().joined(separator: ", ").isEmpty)
         }
+
+        @Test func `an interpolation of the largest announced count starts and takes text`() throws {
+            var interpolation = ISO.`9075`.`2`.Fragment.StringInterpolation(literalCapacity: 8, interpolationCount: .max)
+            interpolation.appendLiteral("SELECT 1")
+            #expect(try Positional().render(ISO.`9075`.`2`.Fragment(stringInterpolation: interpolation)).sql == "SELECT 1")
+        }
     }
 }
 
@@ -311,6 +342,15 @@ extension `ISO 9075 Tests` {
         func `a dialect that spells nothing of its own writes the standard's expression`(_ fragment: ISO.`9075`.`2`.Fragment, _ sql: String) throws {
             #expect(try Positional().render(fragment).sql == sql)
         }
+
+        @Test(arguments: [
+            ISO.`9075`.`2`.Keyword.defaultPrimaryKey, .jsonBooleanOpen, .jsonBooleanClose, .unboundedLimit, .roundOpen, .roundClose,
+            .roundOperandOpen, .roundOperandClose, .roundPrecisionOpen, .roundPrecisionClose, .binaryLargeObject, .caseInsensitiveLike,
+            .caseFoldOpen, .caseFoldClose, .identity, .dayStartOpen, .dayStartClose, .dayAddOpen, .dayAddSeparator, .dayAddClose, .hold,
+        ])
+        func `a dialect that spells nothing of its own spells every keyword as the standard does`(_ keyword: ISO.`9075`.`2`.Keyword) {
+            #expect(Positional().spelling(keyword) == keyword.standard)
+        }
     }
 }
 
@@ -328,6 +368,7 @@ extension `ISO 9075 Tests` {
                 (.json([Byte](utf8: #"{"a":"it's"}"#)), #"'{"a":"it''s"}'"#),
                 (.timestamp(Time.Instant(secondsSinceUnixEpoch: 0)), "TIMESTAMP '1970-01-01 00:00:00.000'"),
                 (.array([.int(1), .bool(true)], of: .int), "ARRAY[1, TRUE]"),
+                (.uuid(.max), "'ffffffff-ffff-ffff-ffff-ffffffffffff'"),
             ] as [(ISO.`9075`.`2`.Value, String)]
         )
         func `each kind of value has its standard literal`(_ value: ISO.`9075`.`2`.Value, _ literal: String) throws {

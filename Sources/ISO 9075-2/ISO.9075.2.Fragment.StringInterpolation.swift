@@ -4,7 +4,7 @@ extension ISO.`9075`.`2`.Fragment {
         private var buffer = ""
 
         public init(literalCapacity: Int, interpolationCount: Int) {
-            segments.reserveCapacity(interpolationCount + 1)
+            segments.reserveCapacity(interpolationCount &+ 1)
             buffer.reserveCapacity(literalCapacity)
         }
     }
