@@ -23,6 +23,7 @@ extension ISO.`9075`.`2` {
         var dayAddSeparator: String { get }
         var dayAddClose: String { get }
         var hold: String { get }
+        var codePointCollation: String { get }
     }
 
 }
@@ -70,6 +71,8 @@ extension ISO.`9075`.`2`.Dialect {
 
     public var hold: String { ISO.`9075`.`2`.Keyword.hold.standard }
 
+    public var codePointCollation: String { ISO.`9075`.`2`.Keyword.codePointCollation.standard }
+
     public func spelling(_ keyword: ISO.`9075`.`2`.Keyword) -> String {
         switch keyword {
         case .defaultPrimaryKey: defaultPrimaryKey
@@ -93,6 +96,7 @@ extension ISO.`9075`.`2`.Dialect {
         case .dayAddSeparator: dayAddSeparator
         case .dayAddClose: dayAddClose
         case .hold: hold
+        case .codePointCollation: codePointCollation
         }
     }
 

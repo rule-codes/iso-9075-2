@@ -21,6 +21,7 @@ extension ISO.`9075`.`2` {
         case dayAddSeparator
         case dayAddClose
         case hold
+        case codePointCollation
     }
 }
 
@@ -40,6 +41,7 @@ extension ISO.`9075`.`2`.Keyword {
         case .dayAddSeparator: " + "
         case .dayAddClose: " * INTERVAL '1' DAY)"
         case .hold: " FOR UPDATE"
+        case .codePointCollation: "UCS_BASIC"
 
         case .jsonBooleanOpen, .jsonBooleanClose, .roundOpen, .roundClose, .roundOperandOpen, .roundOperandClose,
             .roundPrecisionOpen, .roundPrecisionClose:

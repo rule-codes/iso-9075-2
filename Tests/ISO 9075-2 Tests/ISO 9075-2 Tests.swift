@@ -353,6 +353,7 @@ extension `ISO 9075 Tests` {
             arguments: [
                 ("\(ISO.`9075`.`2`.Keyword.jsonBooleanOpen)a\(ISO.`9075`.`2`.Keyword.jsonBooleanClose)", "a"),
                 ("a \(ISO.`9075`.`2`.Keyword.caseInsensitiveLike) b", "a LIKE b"),
+                ("a COLLATE \(ISO.`9075`.`2`.Keyword.codePointCollation)", "a COLLATE UCS_BASIC"),
                 ("\(ISO.`9075`.`2`.Keyword.caseFoldOpen)a\(ISO.`9075`.`2`.Keyword.caseFoldClose)", "LOWER(a)"),
                 ("\(ISO.`9075`.`2`.Keyword.dayStartOpen)a\(ISO.`9075`.`2`.Keyword.dayStartClose)", "CAST(CAST(a AS DATE) AS TIMESTAMP)"),
                 (
@@ -369,6 +370,7 @@ extension `ISO 9075 Tests` {
             ISO.`9075`.`2`.Keyword.defaultPrimaryKey, .jsonBooleanOpen, .jsonBooleanClose, .unboundedLimit, .roundOpen, .roundClose,
             .roundOperandOpen, .roundOperandClose, .roundPrecisionOpen, .roundPrecisionClose, .binaryLargeObject, .caseInsensitiveLike,
             .caseFoldOpen, .caseFoldClose, .identity, .dayStartOpen, .dayStartClose, .dayAddOpen, .dayAddSeparator, .dayAddClose, .hold,
+            .codePointCollation,
         ])
         func `a dialect that spells nothing of its own spells every keyword as the standard does`(_ keyword: ISO.`9075`.`2`.Keyword) {
             #expect(Positional().spelling(keyword) == keyword.standard)
