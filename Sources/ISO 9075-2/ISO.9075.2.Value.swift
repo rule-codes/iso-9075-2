@@ -36,7 +36,7 @@ extension ISO.`9075`.`2`.Value {
             case .decimal(let decimal): decimal
             case .text(let text): ISO.`9075`.`2`.Literal.character(text)
             case .blob(let bytes): ISO.`9075`.`2`.Literal.binary(bytes)
-            case .json(let bytes): ISO.`9075`.`2`.Literal.character(String(decoding: bytes.map(\.underlying), as: UTF8.self))
+            case .json(let bytes): ISO.`9075`.`2`.Literal.character(String(decoding: bytes.map({ $0.underlying }), as: UTF8.self))
             case .timestamp(let instant): "TIMESTAMP " + ISO.`9075`.`2`.Literal.character(try ISO.`9075`.`2`.Literal.timestamp(instant))
             case .uuid(let uuid): ISO.`9075`.`2`.Literal.character(String(uuid).lowercased())
             case .array(let values, _): "ARRAY[" + (try values.map { value throws(Failure) in try value.literal }).joined(separator: ", ") + "]"
