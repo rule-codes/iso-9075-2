@@ -1,37 +1,37 @@
 [
   {
     "place": "Sources/ISO 9075-2/ISO.9075.2.Quote.swift quoted unseen",
-    "digest": "8458bb27e1da2df5-25ad532cae383c3d",
+    "digest": "8458bb27e1da2df5-197ff2631841cbc1",
     "claim": "safe",
     "reason": "`count` is 2 and one or two for each byte of `text`, two where the byte is the mark. The closure writes exactly those bytes and returns their number, so it fills no more than `count`.",
-    "writer": 10784
+    "writer": 11712
   },
   {
     "place": "Sources/ISO 9075-2/ISO.9075.2.Quote.swift quoted index",
-    "digest": "4657ca94febd1b85-25ad532cae383c3d",
+    "digest": "4657ca94febd1b85-197ff2631841cbc1",
     "claim": "safe",
     "reason": "`count` starts at 2 and only grows, so the buffer has a first place.",
-    "writer": 10784
+    "writer": 11712
   },
   {
     "place": "Sources/ISO 9075-2/ISO.9075.2.Quote.swift quoted index",
-    "digest": "91e6d081888f5fa0-25ad532cae383c3d",
+    "digest": "91e6d081888f5fa0-197ff2631841cbc1",
     "claim": "safe",
     "reason": "`count` is 2 and one or two for each byte of `text`, two where the byte is the mark. This writes the second place of a mark, so `end` is below what the bytes so far and the two outer marks take.",
-    "writer": 10784
+    "writer": 11712
   },
   {
     "place": "Sources/ISO 9075-2/ISO.9075.2.Quote.swift quoted index",
-    "digest": "859fc447822b213d-25ad532cae383c3d",
+    "digest": "859fc447822b213d-197ff2631841cbc1",
     "claim": "safe",
     "reason": "`count` is 2 and one or two for each byte of `text`, two where the byte is the mark. This writes the one place that each byte has, so `end` is below what the bytes so far and the two outer marks take.",
-    "writer": 10784
+    "writer": 11712
   },
   {
     "place": "Sources/ISO 9075-2/ISO.9075.2.Quote.swift quoted index",
-    "digest": "3c69a5365ad3ad6f-25ad532cae383c3d",
+    "digest": "3c69a5365ad3ad6f-197ff2631841cbc1",
     "claim": "safe",
     "reason": "`count` is 2 and one or two for each byte of `text`, two where the byte is the mark. After the loop `end` is 1 and what the bytes took, which is `count` less 1, the last place.",
-    "writer": 10784
+    "writer": 11712
   }
 ]
