@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "ISO 9075-2", targets: ["ISO 9075-2"])
+        .library(name: "ISO 9075-2", targets: ["ISO 9075-2"]),
+        .library(name: "ISO 9075-2 Test Support", targets: ["ISO 9075-2 Test Support"]),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/iso-9075", branch: "main"),
@@ -34,9 +35,15 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
+        .target(
+            name: "ISO 9075-2 Test Support",
+            dependencies: [.target(name: "ISO 9075-2"), .product(name: "Ordinal", package: "ordinal")],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "ISO 9075-2 Tests",
             dependencies: [
+                .target(name: "ISO 9075-2 Test Support"),
                 .target(name: "ISO 9075-2"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "IETF RFC 9562", package: "ietf-rfc-9562"),
